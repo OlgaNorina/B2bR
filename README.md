@@ -187,3 +187,9 @@ getent group sudo user42
 | `ip link \| grep "link/ether" \| awk '{print $2}'` | Extracts the MAC address of the network interface. | Извлекает MAC-адрес сетевого интерфейса. |
 | `journalctl _COMM=sudo \| grep COMMAND \| wc -l` | Counts the total number of commands executed via sudo. | Считает общее количество команд, выполненных через sudo. |
 
+
+## Resource
+1. [Born2BeRoot Guide](https://gitbook.io) — Comprehensive Born2BeRoot guide for system administration and virtualization.
+2. [Debian — The Universal Operating System](https://www.debian.org/). (2026). Software in the Public Interest, Inc.
+   * [pam_pwquality(8) — libpam-pwquality — Debian testing — Debian Manpages](https://manpages.debian.org/testing/libpam-pwquality/pam_pwquality.8.en.html). (2026). Retrieved December 2, 2026.
+
