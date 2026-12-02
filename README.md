@@ -165,3 +165,25 @@ sudo adduser gemartin sudo
 ```
 getent group sudo user42
 ```
+
+
+### System Monitoring Script Commands
+
+| Command / Script | Description (EN) | Описание (RU) |
+| :--- | :--- | :--- |
+| `uname -a` | Displays full system architecture and kernel information. | Выводит полную информацию об архитектуре и ядре системы. |
+| `grep "physical id" /proc/cpuinfo \| wc -l` | Counts the number of physical CPU cores. | Считает количество физических ядер процессора. |
+| `grep processor /proc/cpuinfo \| wc -l` | Counts the number of virtual (logical) CPU cores. | Считает количество виртуальных (логических) ядер процессора. |
+| `free --mega \| awk '$1 == "Mem:" {print $3}'` | Gets the amount of currently used RAM in megabytes. | Получает объем занятой оперативной памяти в мегабайтах. |
+| `free --mega \| awk '$1 == "Mem:" {print $2}'` | Gets the total amount of RAM in megabytes. | Получает общий объем оперативной памяти в мегабайтах. |
+| `free --mega \| awk '$1 == "Mem:" {printf("(%.2f%%)\n", $3/$2*100)}'` | Calculates the percentage of used RAM. | Вычисляет процент занятой оперативной памяти. |
+| `df -m \| grep "/dev/" \| grep -v "/boot" \| awk '{use += $3} {total += $2} END {printf("(%d%%)\n"), use/total*100}'` | Calculates the percentage of used disk memory (excluding boot partitions). | Вычисляет процент занятой памяти на диске (исключая загрузочные разделы). |
+| `vmstat 1 4 \| tail -1 \| awk '{print $15}'` | Retrieves idle CPU time to help calculate current CPU usage. | Получает время простоя процессора для последующего расчета его загрузки. |
+| `who -b \| awk '$1 == "system" {print $3 " " $4}'` | Shows the exact date and time of the last system reboot. | Показывает точную дату и время последней перезагрузки системы. |
+| `if [ $(lsblk \| grep "lvm" \| wc -l) -gt 0 ]; then echo yes; else echo no; fi` | Checks if Logical Volume Management (LVM) is active. | Проверяет, активен ли менеджер логических томов (LVM). |
+| `ss -ta \| grep ESTAB \| wc -l` | Counts the number of active established TCP connections. | Считает количество активных установленных TCP-соединений. |
+| `users \| wc -w` | Counts the total number of currently logged-in users. | Считает количество пользователей, вошедших в систему в данный момент. |
+| `hostname -I` | Retrieves the host IP addresses. | Получает IP-адреса хоста. |
+| `ip link \| grep "link/ether" \| awk '{print $2}'` | Extracts the MAC address of the network interface. | Извлекает MAC-адрес сетевого интерфейса. |
+| `journalctl _COMM=sudo \| grep COMMAND \| wc -l` | Counts the total number of commands executed via sudo. | Считает общее количество команд, выполненных через sudo. |
+
