@@ -94,8 +94,8 @@ When creating the Virtual Machine in VirtualBox / UTM, use the following resourc
 
 * **RAM (ОЗУ):** **1024 MB (1 GB)** — Plenty for a headless Linux server running background scripts. (Do not allocate more than 2048 MB unless doing heavy tasks).
 * **CPU (Процессор):** **1 vCPU** — A single virtual core is more than enough for system administration tasks and light services.
-* **Storage (Диск):** **8.5 GB** (VDI / Dynamic Allocation) — Plenty of space to easily fit the required encrypted LVM partition scheme for the mandatory part without wasting host storage.
-  * 💾 **Mandatory LVM Partition Scheme (8.5 GB Disk)**
+* **Storage (Диск):** **8 GB** (VDI / Dynamic Allocation) — Plenty of space to easily fit the required encrypted LVM partition scheme for the mandatory part without wasting host storage. _Достаточно места для удобного размещения необходимой схемы зашифрованных разделов LVM для обязательной части без лишнего расхода памяти хоста._
+  * 💾 **Mandatory LVM Partition Scheme (8 GB Disk)**
     <details>
     The drive is partitioned strictly according to the mandatory requirements using Encrypted LVM:
     
@@ -111,18 +111,54 @@ When creating the Virtual Machine in VirtualBox / UTM, use the following resourc
     * **swap** — **≈1 GB** *(Logical Volume / Encrypted)*
       * Virtual memory partition used as an extension when physical RAM is fully utilized.
       * *Раздел виртуальной памяти, используемый при нехватке физической ОЗУ.*
+
+        **Verify Partition Setup**
+        ``` 
+        lsblk
+        ```
+        Expected output:
+          ```     
+              NAME                    MAJ:MIN RM  SIZE RO TYPE  MOUNTPOINT
+          sda                       8:0    0    8G  0 disk
+          ├─sda1                    8:1    0  463M  0 part  /boot
+          ├─sda2                    8:2    0    1K  0 part
+          └─sda5                    8:5    0  7.5G  0 part
+            └─sda5_crypt          254:0    0  7.5G  0 crypt
+              ├─onorina--vg-root     254:1    0  2.6G  0 lvm   /
+              ├─onorina--vg-swap     254:2    0  928M  0 lvm   [SWAP]
+              ├─onorina--vg-home     254:3    0  3.5G  0 lvm   /home
+          ```
     </details>
 * **Disk type:** VDI (VirtualBox Disk Image).
-* **Network (Сеть):** **NAT with Port Forwarding** — Essential for connecting from your host terminal to the guest VM via SSH (`Host Port: 4242` -> `Guest Port: 4242`).
+* **Network (Сеть):** **NAT with Port Forwarding** — Essential for connecting from your host terminal to the guest VM via SSH (`Host Port: 4241` -> `Guest Port: 4242`).
+
+  #### 📌 Subject
+    
+  <details>
+      
+  * An SSH service must be running on port 4242 in your virtual machine. For security reasons, it must not be possible to connect using SSH as root. 
+  * The use of SSH will be tested during the defense by setting up a new account. You must therefore understand how it works.
+  * You have to configure your operating system with the UFW firewall (or firewalld for Rocky) firewall and leave only port 4242 open in your virtual machine.
+  * The example shows arbitrary disk sizes. You need to determine the appropriate size for each partition to ensure proper operation while avoiding unnecessary disk usage.
+  * Your firewall must be active when you launch your virtual machine.
+      
+  </details>
 
 #### Attaching ISO to VirtualBox
 * **Select ISO:** Choose the downloaded ISO file.
 
 ### Step 3 🛠️ Installing VirtualBox
+  #### 📌 Subject
+  <details>
+    * The hostname of your virtual machine must be your login ending with 42 (e.g., wil42). You will have to modify this hostname during your peer review.
+
+    
+
+  </details>
 The most important part:
 * **Set the hostname**, which must be the login followed by 42 (*onorina42*).
 * **Domain name**: This section should be left blank since the subject doesn't require it.
-* **Full name for the new user**: A new user that isn't the root user (*Olga Norina*).
+* **Full name for the new user**: A new user that isn't the root user (*onorina*).
 * **Username**: A new user that isn't the root user, and the name for that user must be the student login (*onorina*).
 * **Partitioning method**: Guided - use entire disk and set up encrypted LVM (*To fulfill the subject requirement "You must encrypt at least two partitions using LVM"*)
 * **Choose software to install**: Nothing
@@ -146,22 +182,28 @@ sudo reboot
 sudo -V
 ```
 
-### Step 4 🧑‍💻 Creating a user and a group
+### Step 5 🧑‍💻 Creating a user and a group
+1. Create a new user
 ```
 sudo adduser <login>
 ```
+2. Create a new group
 ```
 sudo addgroup user42
 ```
+3. Add a user to a specific group (general command)
 ```
 sudo adduser <username> <groupname>
 ```
+4. Add a neu user to the user42 group
 ```
 sudo adduser gemartin user42
 ```
+5. Add a new user to the sudo group for admin privileges
 ```
 sudo adduser gemartin sudo
 ```
+6. Verify group memberships and users
 ```
 getent group sudo user42
 ```
@@ -196,6 +238,93 @@ getent group sudo user42
      #1      Check               to format text              (#3 Used, #2 Total, & Math)
 
 ```
+### ⏰ Schedule with Cron
+  #### 📌 Subject
+  <details>
+  _Your script must always be able to display the following information:
+    
+  * The architecture of your operating system and its kernel version.
+  * The number of physical processors.
+  * The number of virtual processors.
+  * The currently available RAM on your server and its utilization rate as a percentage.
+  * The currently available storage on your server and its utilization rate as a percentage.
+  * The current CPU utilization rate as a percentage.
+  * The date and time of the last reboot.
+  * Whether LVM is active or not.
+  * The number of active connections.
+  * The number of users using the server.
+  * The IPv4 address of your server and its MAC (Media Access Control) address.
+  * The number of commands executed with the sudo program.
+    
+  During your peer review, you will be asked to explain how this script works. You will also have to interrupt it without modifying it. Take a look at cron._
+    
+  </details>
+
+Runt in command-line:
+```
+sudo crontab -e
+```
+Add this line to run every 10 minutes:
+``` 
+*/10 * * * * /path_to/monitoring.sh
+```
+```
+┌───────────── minute (0 - 59)
+│ ┌───────────── hour (0 - 23)
+│ │ ┌───────────── day of month (1 - 31)
+│ │ │ ┌───────────── month (1 - 12)
+│ │ │ │ ┌───────────── day of week (0 - 6) (Sunday=0)
+│ │ │ │ │
+* * * * * command
+```
+
+```
+# Temporarily disable without deleting:
+sudo systemctl stop cron
+
+# Start
+sudo systemctl start cron
+
+# Check status
+sudo systemctl status cron
+```
+
+### 🛠️ Useful Commands Cheatsheet
+```
+# ── System Info ─────────────────────────────
+uname -a                        # OS architecture info
+hostname -I                     # IP address
+cat /etc/os-release             # OS version
+
+# ── Users & Groups ──────────────────────────
+id <user>                       # User UID/GID/groups
+getent passwd                   # All users
+getent group                    # All groups
+sudo chage -l <user>            # Password expiry info
+
+# ── Services ────────────────────────────────
+sudo systemctl status <service>
+sudo systemctl enable <service>
+sudo systemctl restart <service>
+
+# ── Firewall ────────────────────────────────
+sudo ufw status verbose
+sudo ufw allow <port>
+
+# ── Network ─────────────────────────────────
+ss -tuln                        # Listening ports
+ip a                            # Network interfaces
+
+# ── Cron ────────────────────────────────────
+sudo crontab -l                 # List cron jobs
+sudo crontab -e                 # Edit cron jobs
+
+# ── Disk ────────────────────────────────────
+lsblk                           # Disk layout
+df -h                           # Disk usage
+free -h                         # RAM usage
+```
+
 
 ## Resource
 1. [Born2BeRoot Guide](https://gitbook.io) — Comprehensive Born2BeRoot guide for system administration and virtualization.
