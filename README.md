@@ -76,8 +76,8 @@ This project focuses on setting up the first server as part of the School 42 cur
 1. ⚙️ **System Configuration** - SSH, firewall, users, and security policies
 1. 🧾 **Monitoring** - Creating and scheduling monitoring scripts
 1. ✅ **Evaluation Preparation** - Commands and answers for peer evaluation
-
-### Step 1 📥 Prerequisites
+---
+### Step 1 📥 PREREQUISITES
 
 The following software was pre-installed and configured on the host machine to develop this project:
 
@@ -85,9 +85,21 @@ The following software was pre-installed and configured on the host machine to d
   * [Download VirtualBox](https://virtualbox.org) — Recommended for Windows, Linux, and Intel-based Macs.
 * **Operating System Image:**
   * [Download Debian 12.5.0 Netinst ISO (amd64)](https://debian.org) — The lightweight, official installer used to set up the server from scratch.
+---
+### Stp 2 💻 VIRTUAL MACHINE
+#### Creating the Virtual Machine
+  #### 📌 Subject
+    
+  <details>
+      
+  * _An SSH service must be running on port 4242 in your virtual machine. For security reasons, it must not be possible to connect using SSH as root._ 
+  * _The use of SSH will be tested during the defense by setting up a new account. You must therefore understand how it works._
+  * _You have to configure your operating system with the UFW firewall (or firewalld for Rocky) firewall and leave only port 4242 open in your virtual machine._
+  * _The example shows arbitrary disk sizes. You need to determine the appropriate size for each partition to ensure proper operation while avoiding unnecessary disk usage._
+  * _Your firewall must be active when you launch your virtual machine._
+      
+  </details>
 
-### Stp 2 💻 Creating the Virtual Machine
- 
 #### Recommended VM Hardware Allocation
 
 When creating the Virtual Machine in VirtualBox / UTM, use the following resource allocation:
@@ -132,29 +144,21 @@ When creating the Virtual Machine in VirtualBox / UTM, use the following resourc
 * **Disk type:** VDI (VirtualBox Disk Image).
 * **Network (Сеть):** **NAT with Port Forwarding** — Essential for connecting from your host terminal to the guest VM via SSH (`Host Port: 4241` -> `Guest Port: 4242`).
 
-  #### 📌 Subject
-    
-  <details>
-      
-  * An SSH service must be running on port 4242 in your virtual machine. For security reasons, it must not be possible to connect using SSH as root. 
-  * The use of SSH will be tested during the defense by setting up a new account. You must therefore understand how it works.
-  * You have to configure your operating system with the UFW firewall (or firewalld for Rocky) firewall and leave only port 4242 open in your virtual machine.
-  * The example shows arbitrary disk sizes. You need to determine the appropriate size for each partition to ensure proper operation while avoiding unnecessary disk usage.
-  * Your firewall must be active when you launch your virtual machine.
-      
-  </details>
-
 #### Attaching ISO to VirtualBox
 * **Select ISO:** Choose the downloaded ISO file.
+---
+### Step 3 🛠️ VIRTUAL BOX
+#### Installing VirtualBox
 
-### Step 3 🛠️ Installing VirtualBox
   #### 📌 Subject
+  
   <details>
-    * The hostname of your virtual machine must be your login ending with 42 (e.g., wil42). You will have to modify this hostname during your peer review.
-
     
-
+  * The hostname of your virtual machine must be your login ending with 42 (e.g., wil42). You will have to modify this hostname during your peer review.
+  * You have to implement a strong password policy.  
+  
   </details>
+  
 The most important part:
 * **Set the hostname**, which must be the login followed by 42 (*onorina42*).
 * **Domain name**: This section should be left blank since the subject doesn't require it.
@@ -163,8 +167,18 @@ The most important part:
 * **Partitioning method**: Guided - use entire disk and set up encrypted LVM (*To fulfill the subject requirement "You must encrypt at least two partitions using LVM"*)
 * **Choose software to install**: Nothing
 * **GRUB Bootloader:** Installed directly to the primary drive (`/dev/sda`). *Required to allow the system to boot standalone and trigger the LUKS decryption screen. (загрузчик GRUB — маленькая программа, которая «оживляет» сервер при включении)*
+---
+### Step 4 📦 SUDO
+#### Installing sudo
 
-### Step 4 📦 Installing sudo
+  #### 📌 Subject
+  
+  <details>
+    
+  * You have to install and configure sudo following strict rules.
+  
+  </details>
+  
 1. Switch to root user
 ```
 su
@@ -181,8 +195,20 @@ sudo reboot
 ```
 sudo -V
 ```
+---
+### Step 5 🧑‍💻 USER and GROUP
+#### Creating a user and a group
 
-### Step 5 🧑‍💻 Creating a user and a group
+  #### 📌 Subject
+  
+  <details>
+    
+  * In addition to the root user, a user with your login as the username has to be present.
+  * This user has to belong to the user42 and sudo groups.
+  * During your peer review, you will have to create a new user and assign it to a group.
+  
+  </details>
+  
 1. Create a new user
 ```
 sudo adduser <login>
@@ -207,9 +233,95 @@ sudo adduser gemartin sudo
 ```
 getent group sudo user42
 ```
+---
+### Step 6 📶 SECURE SHELL
 
+#### Installing & configuring SSH
 
-### System Monitoring Script Commands
+SSH: The acronym SSH stands for "Secure Shell." The SSH protocol was designed as a secure alternative to unsecured remote shell protocols. It utilizes a client-server paradigm, in which clients and servers communicate via a secure channel.
+
+1. Update the system
+```
+sudo apt update
+```
+2. Install OpenSSH server
+```
+sudo apt install openssh-server
+```
+3. Verify installation
+```
+sudo service ssh status
+```
+You should see Active (running) to confirm it's working properly.
+
+### Configuring SSH
+1. Edit the SSH configuration file _sshd_config_
+```
+su
+nano /etc/ssh/sshd_config
+```
+2. Modify the configuration
+```
+Find: #Port 22
+Change to: Port 4242
+```
+3. Disable root login via SSH
+```
+Find: #PermitRootLogin prohibit-password
+Change to: PermitRootLogin no
+```
+4. Edit the SSH configuration file _ssh_config_
+```
+nano /etc/ssh/ssh_config
+```
+5. Modify the configuration
+```
+#Port 22 -> Port 4242
+```
+6. Restart the ssh server
+```
+sudo service ssh restart
+```
+7. Check
+```
+sudo service ssh status
+```
+### Port
+1. Close the machine and go to settings
+2. Add the 4242 port to host and client.
+
+_Sometimes a connection issue can occur if the ports are the same. It would be better if they are different, like 4241 : 4242_
+
+3. To connect via SSH from the machine to the virtual machine, use the command
+```
+ssh <user>@localhost -p 4241
+```
+---
+### Step 7 🔥 FIREWALL
+#### Installing & configuring UFW
+1. Install UFW package
+```
+sudo apt install ufw
+```
+2. Enable the firewall
+```
+sudo ufw enable
+```
+3. Allow a port to firewall
+```
+sudo ufw allow 4242
+```
+4. Check
+```
+sudo ufw status
+```
+### Step 8 SUDO POLICIES
+
+---
+### Step ? 💻 MONITORING
+
+#### System Monitoring Script Commands
+<details>
 
 | Command / Script | Description (EN) | Описание (RU) |
 | :--- | :--- | :--- |
@@ -238,7 +350,10 @@ getent group sudo user42
      #1      Check               to format text              (#3 Used, #2 Total, & Math)
 
 ```
-### ⏰ Schedule with Cron
+</details>
+---
+### ⏰ CRONE
+#### Schedule with Cron
   #### 📌 Subject
   <details>
   _Your script must always be able to display the following information:
@@ -288,7 +403,7 @@ sudo systemctl start cron
 # Check status
 sudo systemctl status cron
 ```
-
+---
 ### 🛠️ Useful Commands Cheatsheet
 ```
 # ── System Info ─────────────────────────────
