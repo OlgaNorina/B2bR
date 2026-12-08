@@ -230,11 +230,11 @@ sudo adduser <username> <groupname>
 ```
 4. Add a neu user to the user42 group:
 ```
-sudo adduser gemartin user42
+sudo adduser onorina user42
 ```
 5. Add a new user to the sudo group for admin privileges:
 ```
-sudo adduser gemartin sudo
+sudo adduser onorina sudo
 ```
 6. Verify group memberships and users:
 ```
@@ -379,13 +379,13 @@ mkdir /var/log/sudo
 ```
 3. Edit /etc/sudoers.d/sudo_config:
 ```
-Defaults  passwd_tries=3 # Total tries for entering the sudo password.
-Defaults  badpass_message="Mensaje de error personalizado" # The message that will show when the password failed.
-Defaults  logfile="/var/log/sudo/sudo_config" # Path where will the sudo logs will be stored.
-Defaults  log_input, log_output #That will be logged.
-Defaults  iolog_dir="/var/log/sudo" # Directory where the session I/O logs will be saved.
-Defaults  requiretty # Requires sudo to be run from an interactive terminal (TTY). TTY stands for Teletypewriter. Defaults requiretty forces sudo to only run when a user is logged into an actual interactive terminal (a TTY), blocking automated scripts, cron jobs, or remote commands from running sudo without one.
-Defaults  secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin" # Trusted directories searched for sudo commands.
+Defaults  passwd_tries=3 # _Total tries for entering the sudo password._
+Defaults  badpass_message="Mensaje de error personalizado" # _The message that will show when the password failed._
+Defaults  logfile="/var/log/sudo/sudo_config" # _Path where will the sudo logs will be stored._
+Defaults  log_input, log_output # _That will be logged._
+Defaults  iolog_dir="/var/log/sudo" # _Directory where the session I/O logs will be saved._
+Defaults  requiretty # _Requires sudo to be run from an interactive terminal (TTY). TTY stands for Teletypewriter. Defaults requiretty forces sudo to only run when a user is logged into an actual interactive terminal (a TTY), blocking automated scripts, cron jobs, or remote commands from running sudo without one._
+Defaults  secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin" # _Trusted directories searched for sudo commands._
 ```
 </details>
 
@@ -414,9 +414,9 @@ nano /etc/login.defs
 ```
 2. Modify password parameters:
 ```
-Change: PASS_MAX_DAYS 99999 → PASS_MAX_DAYS 30 # Maximum number of days before password expires.
-Change: PASS_MIN_DAYS 0 → PASS_MIN_DAYS 2 # Minimum number of days before password can be changed.
-PASS_WARN_AGE: Number of days before password expiration to show warning.
+Change: PASS_MAX_DAYS 99999 → PASS_MAX_DAYS 30 # _Maximum number of days before password expires._
+Change: PASS_MIN_DAYS 0 → PASS_MIN_DAYS 2 # _Minimum number of days before password can be changed._
+PASS_WARN_AGE: _Number of days before password expiration to show warning._
 ```
 3. Install password quality library:
 ```
@@ -426,14 +426,14 @@ sudo apt install libpam-pwquality
 ```
 minlen=10 ucredit=-1 dcredit=-1 lcredit=-1 maxrepeat=3 reject_username enforce_for_root difok=7
 ```
-* minlen=10: Requires passwords to be at least 10 characters long.
-* ucredit=-1: Requires at least 1 uppercase letter (negative numbers set a minimum count; positive numbers set a maximum credit).
-* dcredit=-1: Requires at least 1 digit (number).
-* lcredit=-1: Requires at least 1 lowercase letter.
-* maxrepeat=3: Blocks passwords with more than 3 consecutive identical characters (e.g., aaaa is rejected, aaa is allowed).
-* reject_username: Rejects the password if it contains the user's username (in normal or reversed order).
-* enforce_for_root: Forces the root user to follow these exact password rules instead of bypassing them.
-* difok=7: Requires at least 7 characters in the new password to be different from the old password.
+* **minlen=10:** Requires passwords to be at least 10 characters long.
+* **ucredit=-1:** Requires at least 1 uppercase letter (negative numbers set a minimum count; positive numbers set a maximum credit).
+* **dcredit=-1:** Requires at least 1 digit (number).
+* **lcredit=-1:** Requires at least 1 lowercase letter.
+* **maxrepeat=3:** Blocks passwords with more than 3 consecutive identical characters (e.g., aaaa is rejected, aaa is allowed).
+* **reject_username:** Rejects the password if it contains the user's username (in normal or reversed order).
+* **enforce_for_root:** Forces the root user to follow these exact password rules instead of bypassing them.
+* **difok=7:** Requires at least 7 characters in the new password to be different from the old password.
 
 ❗ _When root changes a password, the passwd utility does not prompt for the old password. Therefore, the pam_pwquality module has nothing to compare the new password against, and it automatically skips the difok=7 check for root, while strictly enforcing all other complexity rules._
 
@@ -562,9 +562,9 @@ if [ $(lsblk | grep "lvm" | wc -l) -gt 0 ]; then echo yes; else echo no; fi
   </details>
   
 #### Schedule with Cron
-  **crontab**: is a background process manager. The specified processes will be executed at the time you specify in the crontab file.
-
 <details>
+
+**crontab**: is a background process manager. The specified processes will be executed at the time you specify in the crontab file.
   
 1. Run in command-line:
 ```
@@ -629,6 +629,10 @@ id <user>                       # User UID/GID/groups
 getent passwd                   # All users
 getent group                    # All groups
 sudo chage -l <user>            # Password expiry info
+getent group <groupname>
+getent group sudo user42
+sudo userdel -r <username>
+
 
 # ── Services ────────────────────────────────
 sudo systemctl status <service>
@@ -659,11 +663,31 @@ free -h                         # RAM usage
 ### ⚠️ Evaluation
 <details>
   
-Check that the signature contained in "signature.txt" is identical to ".vdi":
+1. Check that the signature contained in "signature.txt" is identical to ".vdi":
 ```
 diff signature.txt <(sha256sum path_to/Born2beroot.vdi)
 ```
 **Befor starting the VM create a cold snapshot**
+2. Check the Default Systemd Target
+```
+systemctl get-default
+```
+It should return _multi-user.target_
+3. Check for X11 / Wayland Display Packages
+```
+dpkg -l | grep -E "xserver-xorg|wayland|gnome|kde|xfce"
+```
+It should return _Noting_
+4. Check Running Graphical Processes & Display Variable
+```
+ps -e | grep -E "Xorg|X11|wayland|gdm|lightdm|sddm"
+```
+```
+echo $DISPLAY
+```
+It should return _Nothing_
+
+
 
 </details>
 
