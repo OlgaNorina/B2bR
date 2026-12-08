@@ -93,11 +93,10 @@ The following software was pre-installed and configured on the host machine to d
     
   <details>
       
-  * _An SSH service must be running on port 4242 in your virtual machine. For security reasons, it must not be possible to connect using SSH as root._ 
-  * _The use of SSH will be tested during the defense by setting up a new account. You must therefore understand how it works._
-  * _You have to configure your operating system with the UFW firewall (or firewalld for Rocky) firewall and leave only port 4242 open in your virtual machine._
+  * _This project consists of setting up your first server by following specific rules._ 
+  * _You must create at least 2 encrypted partitions using LVM. Below is an example of a possible partitioning._
   * _The example shows arbitrary disk sizes. You need to determine the appropriate size for each partition to ensure proper operation while avoiding unnecessary disk usage._
-  * _Your firewall must be active when you launch your virtual machine._
+  * _During the defense, you will be asked a few questions about the operating system you chose. For instance, you should know the differences between aptitude and apt, or what SELinux or AppArmor is. In short, understand what you use!_
       
   </details>
 
@@ -155,8 +154,8 @@ When creating the Virtual Machine in VirtualBox / UTM, use the following resourc
   
   <details>
     
-  * The hostname of your virtual machine must be your login ending with 42 (e.g., wil42). You will have to modify this hostname during your peer review.
-  * You have to implement a strong password policy.  
+  * _The hostname of your virtual machine must be your login ending with 42 (e.g., wil42). You will have to modify this hostname during your peer review._
+  * _You have to implement a strong password policy._ 
   
   </details>
   
@@ -169,6 +168,7 @@ The most important part:
 * **Choose software to install**: Nothing
 * **GRUB Bootloader:** Installed directly to the primary drive (`/dev/sda`). *Required to allow the system to boot standalone and trigger the LUKS decryption screen. (загрузчик GRUB — маленькая программа, которая «оживляет» сервер при включении)*
 ---
+
 ### Step 4 📦 SUDO
 #### Installing sudo
 
@@ -176,7 +176,7 @@ The most important part:
   
   <details>
     
-  * You have to install and configure sudo following strict rules.
+  * _You have to install and configure sudo following strict rules._
   
   </details>
   
@@ -204,9 +204,9 @@ sudo -V
   
   <details>
     
-  * In addition to the root user, a user with your login as the username has to be present.
-  * This user has to belong to the user42 and sudo groups.
-  * During your peer review, you will have to create a new user and assign it to a group.
+  * _In addition to the root user, a user with your login as the username has to be present._
+  * _This user has to belong to the user42 and sudo groups._
+  * _During your peer review, you will have to create a new user and assign it to a group._
   
   </details>
   
@@ -236,6 +236,15 @@ getent group sudo user42
 ```
 ---
 ### Step 6 📶 SECURE SHELL
+
+  #### 📌 Subject
+  
+  <details>
+    
+  * _An SSH service must be running on port 4242 in your virtual machine. For security reasons, it must not be possible to connect using SSH as root._
+  * _The use of SSH will be tested during the defense by setting up a new account. You must therefore understand how it works._
+
+  </details>
 
 #### Installing & configuring SSH
 
@@ -299,6 +308,15 @@ ssh <user>@localhost -p 4241
 ```
 ---
 ### Step 7 🔥 FIREWALL
+  #### 📌 Subject
+  
+  <details>
+    
+  * _You have to configure your operating system with the UFW firewall (or firewalld for Rocky) firewall and leave only port 4242 open in your virtual machine._
+  * _Your firewall must be active when you launch your virtual machine._
+
+  </details>
+
 #### Installing & configuring UFW
 1. Install UFW package
 ```
@@ -316,11 +334,111 @@ sudo ufw allow 4242
 ```
 sudo ufw status
 ```
-### Step 8 SUDO POLICIES
+### Step 8 🛡️ SUDO POLICIES
+  #### 📌 Subject
+  
+  <details>
+    
+  * _You have to install and configure sudo following strict rules._
+  * _Authentication using sudo has to be limited to 3 attempts in the event of an incorrect password._
+  * _A custom message of your choice has to be displayed if an incorrect password is entered when using sudo._
+  * _Each action performed with sudo has to be logged, including both inputs and outputs. The log file has to be saved in the /var/log/sudo/ folder._
+  * _The TTY mode has to be enabled for security reasons._
+  * _For security reasons, the paths that can be used by sudo must also be restricted. Example:_
+  ```
+  /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
+  ```
+  
+  </details>
+  
+Begining with this section, we will create a file in /etc/sudoerd.d/ . The file will serve the purpouse of storing our sudo policy.
+1. Run the command
+```
+touch /etc/sudoers.d/sudo_config
+```
+2. Create a directory for logging /var/log/
+```
+mkdir /var/log/sudo
+```
+3. Edit /etc/sudoers.d/sudo_config
+```
+Defaults  passwd_tries=3 # Total tries for entering the sudo password.
+Defaults  badpass_message="Mensaje de error personalizado" # The message that will show when the password failed.
+Defaults  logfile="/var/log/sudo/sudo_config" # Path where will the sudo logs will be stored.
+Defaults  log_input, log_output #That will be logged.
+Defaults  iolog_dir="/var/log/sudo" # Directory where the session I/O logs will be saved.
+Defaults  requiretty # Requires sudo to be run from an interactive terminal (TTY). TTY stands for Teletypewriter. Defaults requiretty forces sudo to only run when a user is logged into an actual interactive terminal (a TTY), blocking automated scripts, cron jobs, or remote commands from running sudo without one.
+Defaults  secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin" # Trusted directories searched for sudo commands.
+```
+---
+### Step 9 🔐 PASSWORD POLICIES
+  #### 📌 Subject
+  
+  <details>
+    
+  * _Your password has to expire every 30 days._
+  * _The minimum number of days between password changes must be set to 2._
+  * _The user has to receive a warning message 7 days before their password expires._
+  * _Your password must be at least 10 characters long. It must contain an uppercase letter, a lowercase letter, and a number. Also, it must not contain more than 3 consecutive identical characters._
+  * _The password must not include the name of the user._
+  * _The following rule does not apply to the root password: the password must contain at least 7 characters that were not part of the previous password._
+  * _Of course, your root password has to comply with this policy._
+  
+  </details>
+
+1. Edit login definitions
+```
+nano /etc/login.defs
+```
+2. Modify password parameters
+```
+Change: PASS_MAX_DAYS 99999 → PASS_MAX_DAYS 30 # Maximum number of days before password expires.
+Change: PASS_MIN_DAYS 0 → PASS_MIN_DAYS 2 # Minimum number of days before password can be changed.
+PASS_WARN_AGE: Number of days before password expiration to show warning.
+```
+3. Install password quality library
+```
+sudo apt install libpam-pwquality
+```
+4. Edit PAM configuration /etc/pam.d/common-password (Below retry=3)
+```
+minlen=10 ucredit=-1 dcredit=-1 lcredit=-1 maxrepeat=3 reject_username enforce_for_root difok=7
+```
+* minlen=10: Requires passwords to be at least 10 characters long.
+* ucredit=-1: Requires at least 1 uppercase letter (negative numbers set a minimum count; positive numbers set a maximum credit).
+* dcredit=-1: Requires at least 1 digit (number).
+* lcredit=-1: Requires at least 1 lowercase letter.
+* maxrepeat=3: Blocks passwords with more than 3 consecutive identical characters (e.g., aaaa is rejected, aaa is allowed).
+* reject_username: Rejects the password if it contains the user's username (in normal or reversed order).
+* enforce_for_root: Forces the root user to follow these exact password rules instead of bypassing them.
+* difok=7: Requires at least 7 characters in the new password to be different from the old password.
+
+❗ _When root changes a password, the passwd utility does not prompt for the old password. Therefore, the pam_pwquality module has nothing to compare the new password against, and it automatically skips the difok=7 check for root, while strictly enforcing all other complexity rules._
 
 ---
-### Step ? 💻 MONITORING
+### Step 10 💻 MONITORING
+  #### 📌 Subject
+  <details>
+  _Your script must always be able to display the following information:_
+    
+  * _It must be written in bash._
+  * _The architecture of your operating system and its kernel version._
+  * _The number of physical processors._
+  * _The number of virtual processors._
+  * _The currently available RAM on your server and its utilization rate as a percentage._
+  * _The currently available storage on your server and its utilization rate as a percentage._
+  * _The current CPU utilization rate as a percentage._
+  * _The date and time of the last reboot._
+  * _Whether LVM is active or not._
+  * _The number of active connections._
+  * _The number of users using the server._
+  * _The IPv4 address of your server and its MAC (Media Access Control) address._
+  * _The number of commands executed with the sudo program._
+    
+  _During your peer review, you will be asked to explain how this script works. You will also have to interrupt it without modifying it. Take a look at cron._
 
+  </details>
+  
 #### System Monitoring Script Commands
 <details>
 
@@ -355,33 +473,20 @@ sudo ufw status
 ---
 
 ### ⏰ CRONE
-#### Schedule with Cron
   #### 📌 Subject
   <details>
-  _Your script must always be able to display the following information:
-    
-  * The architecture of your operating system and its kernel version.
-  * The number of physical processors.
-  * The number of virtual processors.
-  * The currently available RAM on your server and its utilization rate as a percentage.
-  * The currently available storage on your server and its utilization rate as a percentage.
-  * The current CPU utilization rate as a percentage.
-  * The date and time of the last reboot.
-  * Whether LVM is active or not.
-  * The number of active connections.
-  * The number of users using the server.
-  * The IPv4 address of your server and its MAC (Media Access Control) address.
-  * The number of commands executed with the sudo program.
-    
-  During your peer review, you will be asked to explain how this script works. You will also have to interrupt it without modifying it. Take a look at cron._
-    
-  </details>
+  _At server startup, the script will display the information listed below on all terminals, and every 10 minutes (take a look at wall). The banner is optional. No errors should be displayed._
 
-Runt in command-line:
+  </details>
+  
+#### Schedule with Cron
+  **crontab**: is a background process manager. The specified processes will be executed at the time you specify in the crontab file.
+
+1. Runt in command-line:
 ```
 sudo crontab -e
 ```
-Add this line to run every 10 minutes:
+2. Add this line to run every 10 minutes:
 ``` 
 */10 * * * * /path_to/monitoring.sh
 ```
@@ -457,4 +562,6 @@ diff signature.txt <(sha256sum path_to/Born2beroot.vdi)
 3. [Linux Man Page: free](https://man7.org) — The official manual for the `free` utility, describing the output of RAM parameters and display flags (e.g. `--mega`).
 4. [Debian — The Universal Operating System](https://www.debian.org/). (2026). Software in the Public Interest, Inc.
    * [pam_pwquality(8) — libpam-pwquality — Debian testing — Debian Manpages](https://manpages.debian.org/testing/libpam-pwquality/pam_pwquality.8.en.html). (2026). Retrieved December 2, 2026.
+5. - [Sudoers Manual (`sudoers`)](https://sudo.ws) — Official technical reference for `sudo`'s security policy plugin, covering `/etc/sudoers` syntax, user specifications, event/I/O logging, and `Defaults` configuration options (such as `requiretty` and `iolog_dir`).
+
 
