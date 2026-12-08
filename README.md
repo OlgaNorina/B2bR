@@ -13,6 +13,7 @@ This project focuses on setting up the first server as part of the School 42 cur
 | :--- | :--- | :--- |
 | **VirtualBox** | A free tool (hypervisor) that lets you run another operating system (like Linux) inside your current computer. | Бесплатная программа (гипервизор), которая позволяет запускать одну ОС (например, Linux) внутри вашей текущей системы. |
 | **UTM** | A lightweight tool similar to VirtualBox, but made specifically for Apple Silicon (M1/M2/M3) Mac computers. | Легковесный аналог VirtualBox, созданный специально для эффективной работы на компьютерах Mac с процессорами Apple Silicon (M-серия). |
+| **VirtualBox vs UTM** | VirtualBox is ideal for Intel/AMD computers (Windows, Linux, older Macs), while UTM is the best choice for newer Apple Silicon Macs due to native support. | VirtualBox идеален для ПК на Intel/AMD (Windows, Linux, старые Mac), в то время как UTM — лучший выбор для новых Mac на чипах Apple Silicon благодаря их нативной поддержке. |
 | **Debian** | A very stable and reliable Linux operating system. It uses `.deb` packages and is famous for its strict open-source philosophy. | Очень стабильная и надежная ОС Linux. Использует пакеты `.deb` и известна своей строгой философией открытого ПО. |
 | **Rocky Linux** | A stable, enterprise-grade Linux system. It was created to replace CentOS and is fully compatible with Red Hat Enterprise Linux (RHEL). | Стабильная корпоративная ОС Linux. Создана на замену CentOS и полностью совместима с Red Hat (RHEL). |
 | **Debian vs Rocky Linux** | **Debian** is community-driven, uses `apt`, and values stability. **Rocky Linux** is enterprise-focused, uses `dnf`/`rpm`, and mimics commercial Red Hat systems. | **Debian** создается сообществом, использует `apt` и ценит стабильность. **Rocky Linux** ориентирован на бизнес, использует `dnf`/`rpm` и копирует коммерческую систему Red Hat. |
@@ -68,7 +69,7 @@ This project focuses on setting up the first server as part of the School 42 cur
 </details>
 
 
-## Instructions
+## Instructions / Design
 
 ### 📚 Structure
 1. 🛠️ **Virtual Machine Setup** - Installing VirtualBox and setting up your VM
@@ -352,6 +353,7 @@ sudo ufw status
 ```
 </details>
 ---
+
 ### ⏰ CRONE
 #### Schedule with Cron
   #### 📌 Subject
@@ -439,6 +441,14 @@ lsblk                           # Disk layout
 df -h                           # Disk usage
 free -h                         # RAM usage
 ```
+
+### 📌 Evaluation. Useful Commands
+
+Check that the signature contained in "signature.txt" is identical to ".vdi":
+```
+diff signature.txt <(sha256sum path_to/Born2beroot.vdi)
+```
+**Befor starting the VM create a cold snapshot**
 
 
 ## Resource
