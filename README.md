@@ -141,7 +141,6 @@ When creating the Virtual Machine in VirtualBox / UTM, use the following resourc
     </details>
 
 * **Disk type:** VDI (VirtualBox Disk Image).
-* **Network (Сеть):** **NAT with Port Forwarding** — Essential for connecting from your host terminal to the guest VM via SSH (`Host Port: 4241` -> `Guest Port: 4242`).
 
 #### Attaching ISO to VirtualBox
 * **Select ISO:** Choose the downloaded ISO file.
@@ -258,7 +257,7 @@ getent group sudo user42
 #### Installing & configuring SSH
 <details>
   
-SSH: The acronym SSH stands for "Secure Shell." The SSH protocol was designed as a secure alternative to unsecured remote shell protocols. It utilizes a client-server paradigm, in which clients and servers communicate via a secure channel.
+The acronym SSH stands for "Secure Shell." The SSH protocol was designed as a secure alternative to unsecured remote shell protocols. It utilizes a client-server paradigm, in which clients and servers communicate via a secure channel.
 
 1. Update the system:
 ```
@@ -274,36 +273,31 @@ sudo service ssh status
 ```
 You should see Active (running) to confirm it's working properly.
 
-</details>
-
-#### Configuring SSH
-<details>
-  
-1. Edit the SSH configuration file _/etc/ssh/sshd_config_:
+4. Edit the SSH configuration file _/etc/ssh/sshd_config_:
 ```
 Find: #Port 22
 Change to: Port 4242
 ```
-2. Disable root login via SSH:
+5. Disable root login via SSH:
 ```
 Find: #PermitRootLogin prohibit-password
 Change to: PermitRootLogin no
 ```
-3. Edit the SSH configuration file _/etc/ssh/ssh_config_:
+6. Edit the SSH configuration file _/etc/ssh/ssh_config_:
 ```
 #Port 22 -> Port 4242
 ```
-4. Restart the ssh server:
+7. Restart the ssh server:
 ```
 sudo service ssh restart
 ```
-5. Check ssh status:
+8. Check ssh status:
 ```
 sudo service ssh status
 ```
 </details>
 
-#### Port
+#### Changing the port
 <details>
   
 1. Close the machine and go to settings.
@@ -372,9 +366,9 @@ sudo ufw status
   </details>
 
 #### Setting sudo policies
-Begining with this section, we will create a file in /etc/sudoerd.d/ . The file will serve the purpouse of storing our sudo policy.
 <details>
-  
+
+Begining with this section, we will create a file in /etc/sudoerd.d/ . The file will serve the purpouse of storing our sudo policy. 
 1. Run the command:
 ```
 touch /etc/sudoers.d/sudo_config
@@ -604,7 +598,11 @@ sudo systemctl status cron
 
 </details>
 
+--- 
+
 ### Step 12 ✒️ Signature.txt
+#### Preparing signature for evaluation
+<details>
 
 ❗ _Since once you turn it on or modify something, the signature will change._
 ❗ _It is very important not to reopen the machine since the signature will be modified. For corrections, remember to clone the machine so you can turn it on without fear of changing the signature._
@@ -614,9 +612,12 @@ sudo systemctl status cron
 ```
 shasum machinename.vdi
 ```
+</details>
 
 ---
-## 🛠️ Useful Commands Cheatsheet
+### 🛠️ Useful Commands Cheatsheet
+<details>
+  
 ```
 # ── System Info ─────────────────────────────
 uname -a                        # OS architecture info
@@ -651,15 +652,20 @@ lsblk                           # Disk layout
 df -h                           # Disk usage
 free -h                         # RAM usage
 ```
+</details>
 
-## ⚠️ Evaluation
+---
 
+### ⚠️ Evaluation
+<details>
+  
 Check that the signature contained in "signature.txt" is identical to ".vdi":
 ```
 diff signature.txt <(sha256sum path_to/Born2beroot.vdi)
 ```
 **Befor starting the VM create a cold snapshot**
 
+</details>
 
 ## Resource
 1. [Born2BeRoot Guide](https://gitbook.io) — Comprehensive Born2BeRoot guide for system administration and virtualization.
