@@ -663,22 +663,25 @@ free -h                         # RAM usage
 ### ⚠️ Evaluation
 <details>
   
-1. Check that the signature contained in "signature.txt" is identical to ".vdi":
+**1. Check that the signature contained in "signature.txt" is identical to ".vdi":**
 ```
 diff signature.txt <(sha256sum path_to/Born2beroot.vdi)
 ```
-**Befor starting the VM create a cold snapshot**
-2. Check the Default Systemd Target
+_**Befor starting the VM create a cold snapshot**_
+
+**2. Check the Default Systemd Target:**
 ```
 systemctl get-default
 ```
 It should return _multi-user.target_
-3. Check for X11 / Wayland Display Packages
+
+**3. Check for X11 / Wayland Display Packages:**
 ```
 dpkg -l | grep -E "xserver-xorg|wayland|gnome|kde|xfce"
 ```
 It should return _Noting_
-4. Check Running Graphical Processes & Display Variable
+
+**4. Check Running Graphical Processes & Display Variable:**
 ```
 ps -e | grep -E "Xorg|X11|wayland|gdm|lightdm|sddm"
 ```
@@ -686,6 +689,47 @@ ps -e | grep -E "Xorg|X11|wayland|gdm|lightdm|sddm"
 echo $DISPLAY
 ```
 It should return _Nothing_
+
+**5. Check UFW Firewall Status & Rules:**
+```
+sudo ufw status numbered
+```
+```
+sudo systemctl status ufw
+```
+
+**6. Check That the SSH Service Is Active & Enabled:**
+```
+sudo systemctl status ssh
+```
+
+**7. Verify that the virtual machine is running Debian:**
+```
+cat /etc/os-release
+```
+
+**8. Verify group membership:**
+```
+getent group sudo user42
+``` 
+
+**9. Check Password Expiration Defaults (/etc/login.defs):**
+```
+grep -E "^PASS_MAX_DAYS|^PASS_MIN_DAYS|^PASS_WARN_AGE" /etc/login.defs
+```
+
+**10. Check Existing Users' Expiration Settings:**
+```
+sudo chage -l onorina
+sudo chage -l root
+```
+
+**11. Check Password Complexity Rules (pam_pwquality):**
+```
+grep "pam_pwquality" /etc/pam.d/common-password
+```
+
+12. 
 
 
 
