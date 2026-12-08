@@ -87,10 +87,8 @@ The following software was pre-installed and configured on the host machine to d
 * **Operating System Image:**
   * [Download Debian 12.5.0 Netinst ISO (amd64)](https://debian.org) — The lightweight, official installer used to set up the server from scratch.
 ---
-### Stp 2 💻 VIRTUAL MACHINE
-#### Creating the Virtual Machine
+### Step 2 💻 VIRTUAL MACHINE
   #### 📌 Subject
-    
   <details>
       
   * _This project consists of setting up your first server by following specific rules._ 
@@ -99,8 +97,8 @@ The following software was pre-installed and configured on the host machine to d
   * _During the defense, you will be asked a few questions about the operating system you chose. For instance, you should know the differences between aptitude and apt, or what SELinux or AppArmor is. In short, understand what you use!_
       
   </details>
-
-#### Recommended VM Hardware Allocation
+  
+#### Creating the Virtual Machine
 
 When creating the Virtual Machine in VirtualBox / UTM, use the following resource allocation:
 
@@ -141,15 +139,15 @@ When creating the Virtual Machine in VirtualBox / UTM, use the following resourc
               ├─onorina--vg-home     254:3    0  3.5G  0 lvm   /home
           ```
     </details>
+
 * **Disk type:** VDI (VirtualBox Disk Image).
 * **Network (Сеть):** **NAT with Port Forwarding** — Essential for connecting from your host terminal to the guest VM via SSH (`Host Port: 4241` -> `Guest Port: 4242`).
 
 #### Attaching ISO to VirtualBox
 * **Select ISO:** Choose the downloaded ISO file.
 ---
-### Step 3 🛠️ VIRTUAL BOX
-#### Installing VirtualBox
 
+### Step 3 🛠️ VIRTUAL BOX
   #### 📌 Subject
   
   <details>
@@ -159,7 +157,9 @@ When creating the Virtual Machine in VirtualBox / UTM, use the following resourc
   
   </details>
   
-The most important part:
+#### The most important part during installation
+<details>
+  
 * **Set the hostname**, which must be the login followed by 42 (*onorina42*).
 * **Domain name**: This section should be left blank since the subject doesn't require it.
 * **Full name for the new user**: A new user that isn't the root user (*onorina*).
@@ -167,11 +167,12 @@ The most important part:
 * **Partitioning method**: Guided - use entire disk and set up encrypted LVM (*To fulfill the subject requirement "You must encrypt at least two partitions using LVM"*)
 * **Choose software to install**: Nothing
 * **GRUB Bootloader:** Installed directly to the primary drive (`/dev/sda`). *Required to allow the system to boot standalone and trigger the LUKS decryption screen. (загрузчик GRUB — маленькая программа, которая «оживляет» сервер при включении)*
+
+</details>
+  
 ---
 
 ### Step 4 📦 SUDO
-#### Installing sudo
-
   #### 📌 Subject
   
   <details>
@@ -179,27 +180,30 @@ The most important part:
   * _You have to install and configure sudo following strict rules._
   
   </details>
-  
-1. Switch to root user
+
+#### Installing sudo
+<details>
+
+1. Switch to root user:
 ```
 su
 ```
-2. Install sudo package
+2. Install sudo package:
 ```
 apt install sudo
 ```
-3. Reboot the system
+3. Reboot the system:
 ```
 sudo reboot
 ```
-4. Verify the sudo installation
+4. Verify the sudo installation:
 ```
 sudo -V
 ```
+</details>
+
 ---
 ### Step 5 🧑‍💻 USER and GROUP
-#### Creating a user and a group
-
   #### 📌 Subject
   
   <details>
@@ -210,33 +214,38 @@ sudo -V
   
   </details>
   
-1. Create a new user
+#### Creating a user and a group
+<details> 
+  
+1. Create a new user:
 ```
 sudo adduser <login>
 ```
-2. Create a new group
+2. Create a new group:
 ```
 sudo addgroup user42
 ```
-3. Add a user to a specific group (general command)
+3. Add a user to a specific group (general command):
 ```
 sudo adduser <username> <groupname>
 ```
-4. Add a neu user to the user42 group
+4. Add a neu user to the user42 group:
 ```
 sudo adduser gemartin user42
 ```
-5. Add a new user to the sudo group for admin privileges
+5. Add a new user to the sudo group for admin privileges:
 ```
 sudo adduser gemartin sudo
 ```
-6. Verify group memberships and users
+6. Verify group memberships and users:
 ```
 getent group sudo user42
 ```
+
+</details>
+  
 ---
 ### Step 6 📶 SECURE SHELL
-
   #### 📌 Subject
   
   <details>
@@ -247,65 +256,68 @@ getent group sudo user42
   </details>
 
 #### Installing & configuring SSH
-
+<details>
+  
 SSH: The acronym SSH stands for "Secure Shell." The SSH protocol was designed as a secure alternative to unsecured remote shell protocols. It utilizes a client-server paradigm, in which clients and servers communicate via a secure channel.
 
-1. Update the system
+1. Update the system:
 ```
 sudo apt update
 ```
-2. Install OpenSSH server
+2. Install OpenSSH server:
 ```
 sudo apt install openssh-server
 ```
-3. Verify installation
+3. Verify installation:
 ```
 sudo service ssh status
 ```
 You should see Active (running) to confirm it's working properly.
 
-### Configuring SSH
-1. Edit the SSH configuration file _sshd_config_
-```
-su
-nano /etc/ssh/sshd_config
-```
-2. Modify the configuration
+</details>
+
+#### Configuring SSH
+<details>
+  
+1. Edit the SSH configuration file _/etc/ssh/sshd_config_:
 ```
 Find: #Port 22
 Change to: Port 4242
 ```
-3. Disable root login via SSH
+2. Disable root login via SSH:
 ```
 Find: #PermitRootLogin prohibit-password
 Change to: PermitRootLogin no
 ```
-4. Edit the SSH configuration file _ssh_config_
-```
-nano /etc/ssh/ssh_config
-```
-5. Modify the configuration
+3. Edit the SSH configuration file _/etc/ssh/ssh_config_:
 ```
 #Port 22 -> Port 4242
 ```
-6. Restart the ssh server
+4. Restart the ssh server:
 ```
 sudo service ssh restart
 ```
-7. Check
+5. Check ssh status:
 ```
 sudo service ssh status
 ```
-### Port
-1. Close the machine and go to settings
+</details>
+
+#### Port
+<details>
+  
+1. Close the machine and go to settings.
 2. Add the 4242 port to host and client.
 
-_Sometimes a connection issue can occur if the ports are the same. It would be better if they are different, like 4241 : 4242_
+❗ _Sometimes a connection issue can occur if the ports are the same. It would be better if they are different, like 4241 : 4242_
 
-3. To connect via SSH from the machine to the virtual machine, use the command
+3. To connect via SSH from the machine to the virtual machine, use the command:
 ```
 ssh <user>@localhost -p 4241
 ```
+
+</details>
+
 ---
 ### Step 7 🔥 FIREWALL
   #### 📌 Subject
@@ -318,22 +330,30 @@ ssh <user>@localhost -p 4241
   </details>
 
 #### Installing & configuring UFW
-1. Install UFW package
+
+<details>
+  
+1. Install UFW package:
 ```
 sudo apt install ufw
 ```
-2. Enable the firewall
+2. Enable the firewall:
 ```
 sudo ufw enable
 ```
-3. Allow a port to firewall
+3. Allow a port to firewall:
 ```
 sudo ufw allow 4242
 ```
-4. Check
+4. Check ufw status:
 ```
 sudo ufw status
 ```
+
+</details>
+
+---
+
 ### Step 8 🛡️ SUDO POLICIES
   #### 📌 Subject
   
@@ -350,17 +370,20 @@ sudo ufw status
   ```
   
   </details>
-  
+
+#### Setting sudo policies
 Begining with this section, we will create a file in /etc/sudoerd.d/ . The file will serve the purpouse of storing our sudo policy.
-1. Run the command
+<details>
+  
+1. Run the command:
 ```
 touch /etc/sudoers.d/sudo_config
 ```
-2. Create a directory for logging /var/log/
+2. Create a directory for logging /var/log/:
 ```
 mkdir /var/log/sudo
 ```
-3. Edit /etc/sudoers.d/sudo_config
+3. Edit /etc/sudoers.d/sudo_config:
 ```
 Defaults  passwd_tries=3 # Total tries for entering the sudo password.
 Defaults  badpass_message="Mensaje de error personalizado" # The message that will show when the password failed.
@@ -370,6 +393,8 @@ Defaults  iolog_dir="/var/log/sudo" # Directory where the session I/O logs will 
 Defaults  requiretty # Requires sudo to be run from an interactive terminal (TTY). TTY stands for Teletypewriter. Defaults requiretty forces sudo to only run when a user is logged into an actual interactive terminal (a TTY), blocking automated scripts, cron jobs, or remote commands from running sudo without one.
 Defaults  secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin" # Trusted directories searched for sudo commands.
 ```
+</details>
+
 ---
 ### Step 9 🔐 PASSWORD POLICIES
   #### 📌 Subject
@@ -385,22 +410,25 @@ Defaults  secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/
   * _Of course, your root password has to comply with this policy._
   
   </details>
-
-1. Edit login definitions
+  
+#### Setting password policies
+<details>
+  
+1. Edit login definitions:
 ```
 nano /etc/login.defs
 ```
-2. Modify password parameters
+2. Modify password parameters:
 ```
 Change: PASS_MAX_DAYS 99999 → PASS_MAX_DAYS 30 # Maximum number of days before password expires.
 Change: PASS_MIN_DAYS 0 → PASS_MIN_DAYS 2 # Minimum number of days before password can be changed.
 PASS_WARN_AGE: Number of days before password expiration to show warning.
 ```
-3. Install password quality library
+3. Install password quality library:
 ```
 sudo apt install libpam-pwquality
 ```
-4. Edit PAM configuration /etc/pam.d/common-password (Below retry=3)
+4. Edit PAM configuration /etc/pam.d/common-password (Below retry=3):
 ```
 minlen=10 ucredit=-1 dcredit=-1 lcredit=-1 maxrepeat=3 reject_username enforce_for_root difok=7
 ```
@@ -415,10 +443,13 @@ minlen=10 ucredit=-1 dcredit=-1 lcredit=-1 maxrepeat=3 reject_username enforce_f
 
 ❗ _When root changes a password, the passwd utility does not prompt for the old password. Therefore, the pam_pwquality module has nothing to compare the new password against, and it automatically skips the difok=7 check for root, while strictly enforcing all other complexity rules._
 
+</details>
+
 ---
 ### Step 10 💻 MONITORING
   #### 📌 Subject
   <details>
+    
   _Your script must always be able to display the following information:_
     
   * _It must be written in bash._
@@ -460,6 +491,9 @@ minlen=10 ucredit=-1 dcredit=-1 lcredit=-1 maxrepeat=3 reject_username enforce_f
 | `ip link \| grep "link/ether" \| awk '{print $2}'` | Extracts the MAC address of the network interface. | Извлекает MAC-адрес сетевого интерфейса. |
 | `journalctl _COMM=sudo \| grep COMMAND \| wc -l` | Counts the total number of commands executed via sudo. | Считает общее количество команд, выполненных через sudo. |
 
+#### 🧩 Annotated ASCII Command Diagrams
+
+1. **Memory Usage: (awk Pattern & Action)**
 ```
        Pattern (Row Filter)                   Action (What to do with the matched row)
  ┌─────────────┴─────────────┐      ┌───────────────────────────────┴───────────────────────────────┐
@@ -467,14 +501,68 @@ minlen=10 ucredit=-1 dcredit=-1 lcredit=-1 maxrepeat=3 reject_username enforce_f
       ▲         ▲                     ▲                            ▲   ▲   ▲
    Column   Equality               Function                     Column Variables
      #1      Check               to format text              (#3 Used, #2 Total, & Math)
-
 ```
+3. **Disk Usage (df + grep + awk with END block)**
+```
+   Disk info (MB)     Keep /dev/     Exclude /boot        Sum up columns               Final math after all rows
+ ┌───────┴───────┐   ┌─────┴─────┐   ┌──────┴──────┐   ┌─────────┴─────────┐   ┌─────────────────┴─────────────────┐
+      df -m        |  grep "/dev/" | grep -v "/boot" | awk '{u+=$3} {t+=$2}     END {printf("(%d%%)\n", u/t*100)}'
+        ▲                  ▲                ▲               ▲        ▲           ▲
+   Output in MB     Filter physical   Invert match     Add col #3  Add col #2  Runs ONCE after reading all lines
+                       drives         (-v = exclude)    (Used)      (Total)
+```
+2. **CPU Load (vmstat + tail + awk)**
+```
+  System stats (4 samples, 1s apart)     Keep only the last line     Extract Idle CPU column
+ ┌────────────────┴────────────────┐    ┌───────────┴───────────┐   ┌───────────┴───────────┐
+            vmstat 1 4               |           tail -1          |       awk '{print $15}'
+               ▲   ▲                                ▲                                  ▲
+         1-second  4 iterations               Drops old averages                 Column #15 = 'id'
+          delay    (1st is boot avg)          & keeps fresh sample              (Idle CPU percentage)
+```
+3. **LVM Status Check (if + lsblk + grep + wc)**
+```
+  Command Substitution ($(...)) runs inner pipeline first
+ ┌───────────────────────────┴───────────────────────────┐
+if [ $(lsblk | grep "lvm" | wc -l) -gt 0 ]; then echo yes; else echo no; fi
+       ▲       ▲            ▲      ▲             ▲              ▲
+   List block  Filter for   Count  Greater than  If count > 0   If count == 0
+    devices    "lvm" type   lines    zero (?)     (LVM active)   (No LVM)
+```
+4. **Active TCP Connections & Sudo Logs (ss / journalctl + grep + wc)**
+```
+   List all TCP sockets        Keep only active sessions        Count matching lines
+ ┌──────────┴──────────┐      ┌────────────┴────────────┐      ┌──────────┴──────────┐
+         ss -ta            |          grep ESTAB            |           wc -l
+          ▲ ▲                             ▲                               ▲
+       TCP  All states           Filter "ESTABLISHED"               Line count =
+    (-t)    (-a)                  (active connections)              # of connections
+```
+```
+   Filter systemd journal by process       Keep only executed commands       Count lines
+ ┌─────────────────┴─────────────────┐    ┌─────────────┴─────────────┐    ┌─────┴─────┐
+       journalctl _COMM=sudo           |          grep COMMAND          |       wc -l
+                     ▲                                  ▲                         ▲
+         Only logs from 'sudo'              Ignores auth/session logs       Total sudo runs
+```
+5. **Network MAC Address (ip link + grep + awk)**
+```
+   Show network interfaces       Find hardware address line       Print 2nd word (MAC)
+ ┌────────────┴────────────┐    ┌────────────┴────────────┐    ┌───────────┴───────────┐
+          ip link            |       grep "link/ether"      |       awk '{print $2}'
+             ▲                               ▲                                   ▲
+    Layer-2 interface info           Matches Ethernet/MAC line         Col #1 is "link/ether",
+                                     (ignores loopback 'lo')           Col #2 is "08:00:27:..."
+```
+
 </details>
+
 ---
 
-### ⏰ CRONE
+### Step 11 ⏰ CRONE
   #### 📌 Subject
   <details>
+    
   _At server startup, the script will display the information listed below on all terminals, and every 10 minutes (take a look at wall). The banner is optional. No errors should be displayed._
 
   </details>
@@ -482,7 +570,9 @@ minlen=10 ucredit=-1 dcredit=-1 lcredit=-1 maxrepeat=3 reject_username enforce_f
 #### Schedule with Cron
   **crontab**: is a background process manager. The specified processes will be executed at the time you specify in the crontab file.
 
-1. Runt in command-line:
+<details>
+  
+1. Run in command-line:
 ```
 sudo crontab -e
 ```
@@ -490,6 +580,7 @@ sudo crontab -e
 ``` 
 */10 * * * * /path_to/monitoring.sh
 ```
+  
 ```
 ┌───────────── minute (0 - 59)
 │ ┌───────────── hour (0 - 23)
@@ -510,8 +601,22 @@ sudo systemctl start cron
 # Check status
 sudo systemctl status cron
 ```
+
+</details>
+
+### Step 12 ✒️ Signature.txt
+
+❗ _Since once you turn it on or modify something, the signature will change._
+❗ _It is very important not to reopen the machine since the signature will be modified. For corrections, remember to clone the machine so you can turn it on without fear of changing the signature._
+
+1. Go to the .vdi file path:
+2. Run
+```
+shasum machinename.vdi
+```
+
 ---
-### 🛠️ Useful Commands Cheatsheet
+## 🛠️ Useful Commands Cheatsheet
 ```
 # ── System Info ─────────────────────────────
 uname -a                        # OS architecture info
@@ -547,7 +652,7 @@ df -h                           # Disk usage
 free -h                         # RAM usage
 ```
 
-### 📌 Evaluation. Useful Commands
+## ⚠️ Evaluation
 
 Check that the signature contained in "signature.txt" is identical to ".vdi":
 ```
