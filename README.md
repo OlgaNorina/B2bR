@@ -227,16 +227,10 @@ sudo addgroup user42
 3. Add a user to a specific group (general command):
 ```
 sudo adduser <username> <groupname>
-```
-4. Add a neu user to the user42 group:
-```
 sudo adduser onorina user42
-```
-5. Add a new user to the sudo group for admin privileges:
-```
 sudo adduser onorina sudo
 ```
-6. Verify group memberships and users:
+4. Verify group memberships and users:
 ```
 getent group sudo user42
 ```
@@ -615,6 +609,97 @@ shasum machinename.vdi
 </details>
 
 ---
+
+### ⚠️ Evaluation
+<details>
+
+❗ **Don't forget to clone the virtual machine**
+  
+**1. Check that the signature contained in "signature.txt" is identical to ".vdi":**
+```
+diff signature.txt <(sha256sum path_to/Born2beroot.vdi)
+```
+_**Befor starting the VM create a cold snapshot**_
+
+**2. Check the Default Systemd Target:**
+```
+systemctl get-default
+```
+It should return _multi-user.target_
+
+**3. Check for X11 / Wayland Display Packages:**
+```
+dpkg -l | grep -E "xserver-xorg|wayland|gnome|kde|xfce"
+```
+It should return _Noting_
+
+**4. Check Running Graphical Processes & Display Variable:**
+```
+ps -e | grep -E "Xorg|X11|wayland|gdm|lightdm|sddm"
+```
+```
+echo $DISPLAY
+```
+It should return _Nothing_
+
+**5. Check UFW Firewall Status & Rules:**
+```
+sudo ufw status numbered
+```
+```
+sudo systemctl status ufw
+```
+
+**6. Check That the SSH Service Is Active & Enabled:**
+```
+sudo systemctl status ssh
+```
+
+**7. Verify that the virtual machine is running Debian:**
+```
+hostnamectl
+cat /etc/os-release
+```
+
+**8. Verify group membership:**
+```
+getent group sudo user42
+``` 
+
+**9. Check Password Expiration Defaults (/etc/login.defs):**
+```
+grep -E "^PASS_MAX_DAYS|^PASS_MIN_DAYS|^PASS_WARN_AGE" /etc/login.defs
+```
+
+**10. Check Existing Users' Expiration Settings:**
+```
+sudo chage -l onorina
+sudo chage -l root
+```
+
+**11. Check Password Complexity Rules (pam_pwquality):**
+```
+grep "pam_pwquality" /etc/pam.d/common-password
+**or**
+cat /etc/pam.d/common-password
+**and**
+cat /etc/login.defs
+```
+
+**12. Create a new user/group:**
+```
+sudo adduser testinguser
+password: "EvalUser42"
+
+sudo addgroup evaluating
+
+sudo adduser testinguser evaluating
+
+getent group evaluating
+```
+
+</details>
+
 ### 🛠️ Useful Commands Cheatsheet
 <details>
   
@@ -659,81 +744,6 @@ free -h                         # RAM usage
 </details>
 
 ---
-
-### ⚠️ Evaluation
-<details>
-  
-**1. Check that the signature contained in "signature.txt" is identical to ".vdi":**
-```
-diff signature.txt <(sha256sum path_to/Born2beroot.vdi)
-```
-_**Befor starting the VM create a cold snapshot**_
-
-**2. Check the Default Systemd Target:**
-```
-systemctl get-default
-```
-It should return _multi-user.target_
-
-**3. Check for X11 / Wayland Display Packages:**
-```
-dpkg -l | grep -E "xserver-xorg|wayland|gnome|kde|xfce"
-```
-It should return _Noting_
-
-**4. Check Running Graphical Processes & Display Variable:**
-```
-ps -e | grep -E "Xorg|X11|wayland|gdm|lightdm|sddm"
-```
-```
-echo $DISPLAY
-```
-It should return _Nothing_
-
-**5. Check UFW Firewall Status & Rules:**
-```
-sudo ufw status numbered
-```
-```
-sudo systemctl status ufw
-```
-
-**6. Check That the SSH Service Is Active & Enabled:**
-```
-sudo systemctl status ssh
-```
-
-**7. Verify that the virtual machine is running Debian:**
-```
-cat /etc/os-release
-```
-
-**8. Verify group membership:**
-```
-getent group sudo user42
-``` 
-
-**9. Check Password Expiration Defaults (/etc/login.defs):**
-```
-grep -E "^PASS_MAX_DAYS|^PASS_MIN_DAYS|^PASS_WARN_AGE" /etc/login.defs
-```
-
-**10. Check Existing Users' Expiration Settings:**
-```
-sudo chage -l onorina
-sudo chage -l root
-```
-
-**11. Check Password Complexity Rules (pam_pwquality):**
-```
-grep "pam_pwquality" /etc/pam.d/common-password
-```
-
-12. 
-
-
-
-</details>
 
 ## Resource
 1. [Born2BeRoot Guide](https://gitbook.io) — Comprehensive Born2BeRoot guide for system administration and virtualization.
