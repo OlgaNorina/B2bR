@@ -621,6 +621,8 @@ diff signature.txt <(sha256sum path_to/Born2beroot.vdi)
 ```
 _**Befor starting the VM create a cold snapshot**_
 
+ip route show | grep default | awk '{print $3}'
+
 **2. Check the Default Systemd Target:**
 ```
 systemctl get-default
@@ -680,9 +682,9 @@ sudo chage -l root
 **11. Check Password Complexity Rules (pam_pwquality):**
 ```
 grep "pam_pwquality" /etc/pam.d/common-password
-**or**
+# or
 cat /etc/pam.d/common-password
-**and**
+# and
 cat /etc/login.defs
 ```
 
@@ -698,26 +700,72 @@ sudo adduser testinguser evaluating
 getent group evaluating
 ```
 
-13. Modify the hostname
+**13. Modify the hostname**
 ```
 sudo hostnamectl set-hostname username42
 sudo nano /etc/hosts
 sudo reboot
 
-**return back**
+# return back
 
 sudo hostnamectl set-hostname onorina42
 sudo nano /etc/hosts onorina42
 sudo reboot
 ```
 
-14. View the partitions
+**14. View the partitions**
 ```
 lsblk
 ```
 <img width="503" height="163" alt="image" src="https://github.com/user-attachments/assets/fad18058-1b18-4c19-8040-69b99aa20dcf" />
 
-15. 
+15. Check sudo
+```
+sudo --version
+
+sudo adduser testinguser sudo
+
+sudo cat /etc/sudoers.d/sudo_config
+```
+
+**16. Check logs**
+```
+sudo ls -la /var/log/sudo/
+sudo cat /var/log/sudo/sudo.log
+
+# Check update
+
+sudo ls
+sudo cat /var/log/sudo/sudo.log
+```
+
+17. Check UFW
+```
+sudo ufw status
+sudo ufw status numbered
+
+sudo ufw allow 8080
+sudo ufw delete allow 8080
+```
+
+18. Check SSH
+```
+# ssh status
+sudo systemctl status ssh
+grep "Port" /etc/ssh/sshd_config
+grep "PermitRootLogin" /etc/ssh/sshd_config
+
+# ssh connection for new user
+ip route show | grep default | awk '{print $3}'
+ssh testinguser@localhost -p 4241
+ssh testinguser@ip -p 4241
+
+# ssh connection for root
+ssh root@localhost -p 4241
+return "Permission denied"
+```
+
+19. 
 
 </details>
 
