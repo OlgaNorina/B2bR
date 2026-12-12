@@ -629,15 +629,6 @@ ip route show | grep default | awk '{print $3}'
 systemctl get-default
 It should return _multi-user.target_
 
-# Check for X11 / Wayland Display Packages:
-dpkg -l | grep -E "xserver-xorg|wayland|gnome|kde|xfce"
-It should return _Noting_
-
-# Check Running Graphical Processes & Display Variable:
-ps -e | grep -E "Xorg|X11|wayland|gdm|lightdm|sddm"
-echo $DISPLAY
-It should return _Nothing_
-
 # Check UFW Firewall Status & Rules:
 sudo ufw status numbered
 sudo systemctl status ufw
