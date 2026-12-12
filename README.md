@@ -623,84 +623,60 @@ _**Befor starting the VM create a cold snapshot**_
 
 ip route show | grep default | awk '{print $3}'
 
-**2. Check the Default Systemd Target:**
+**2. Simple setup:**
 ```
+# Check the Default Systemd Target
 systemctl get-default
-```
 It should return _multi-user.target_
 
-**3. Check for X11 / Wayland Display Packages:**
-```
+# Check for X11 / Wayland Display Packages:
 dpkg -l | grep -E "xserver-xorg|wayland|gnome|kde|xfce"
-```
 It should return _Noting_
 
-**4. Check Running Graphical Processes & Display Variable:**
-```
+# Check Running Graphical Processes & Display Variable:
 ps -e | grep -E "Xorg|X11|wayland|gdm|lightdm|sddm"
-```
-```
 echo $DISPLAY
-```
 It should return _Nothing_
 
-**5. Check UFW Firewall Status & Rules:**
-```
+# Check UFW Firewall Status & Rules:
 sudo ufw status numbered
-```
-```
 sudo systemctl status ufw
-```
 
-**6. Check That the SSH Service Is Active & Enabled:**
-```
+# Check That the SSH Service Is Active & Enabled:
 sudo systemctl status ssh
-```
 
-**7. Verify that the virtual machine is running Debian:**
-```
+# Verify that the virtual machine is running Debian:
 hostnamectl
 cat /etc/os-release
 ```
 
-**8. Verify group membership:**
+**.3 Verify users and group:**
 ```
 getent group sudo user42
-``` 
 
-**9. Check Password Expiration Defaults (/etc/login.defs):**
-```
+# Check Password Expiration Defaults (/etc/login.defs):
 grep -E "^PASS_MAX_DAYS|^PASS_MIN_DAYS|^PASS_WARN_AGE" /etc/login.defs
-```
 
-**10. Check Existing Users' Expiration Settings:**
-```
+#Check Existing Users' Expiration Settings:
 sudo chage -l onorina
 sudo chage -l root
-```
 
-**11. Check Password Complexity Rules (pam_pwquality):**
-```
+# Check Password Complexity Rules (pam_pwquality):
 grep "pam_pwquality" /etc/pam.d/common-password
 # or
 cat /etc/pam.d/common-password
 # and
 cat /etc/login.defs
-```
 
-**12. Create a new user/group:**
-```
+# Create a new user/group:**
 sudo adduser testinguser
 password: "EvalUser42"
-
 sudo addgroup evaluating
-
 sudo adduser testinguser evaluating
-
 getent group evaluating
 ```
 
-**13. Modify the hostname**
+**4. Modify the hostname**
 ```
 sudo hostnamectl set-hostname username42
 sudo nano /etc/hosts
@@ -713,13 +689,13 @@ sudo nano /etc/hosts onorina42
 sudo reboot
 ```
 
-**14. View the partitions**
+**5. View the partitions**
 ```
 lsblk
 ```
 <img width="503" height="163" alt="image" src="https://github.com/user-attachments/assets/fad18058-1b18-4c19-8040-69b99aa20dcf" />
 
-15. Check sudo
+**6. Check sudo**
 ```
 sudo --version
 
@@ -728,7 +704,7 @@ sudo adduser testinguser sudo
 sudo cat /etc/sudoers.d/sudo_config
 ```
 
-**16. Check logs**
+**7. Check logs**
 ```
 sudo ls -la /var/log/sudo/
 sudo cat /var/log/sudo/sudo.log
@@ -739,7 +715,7 @@ sudo ls
 sudo cat /var/log/sudo/sudo.log
 ```
 
-17. Check UFW
+**8. Check UFW**
 ```
 sudo ufw status
 sudo ufw status numbered
@@ -748,7 +724,7 @@ sudo ufw allow 8080
 sudo ufw delete allow 8080
 ```
 
-18. Check SSH
+**9. Check SSH**
 ```
 # ssh status
 sudo systemctl status ssh
@@ -765,7 +741,30 @@ ssh root@localhost -p 4241
 return "Permission denied"
 ```
 
-19. 
+**10. Check cron**
+```
+sudo crontab -e
+sudo sh /root/monitoring.sh
+sudo systemctl status cron
+
+# Temporarily disable without deleting:
+sudo systemctl stop cron
+# Check status
+sudo systemctl status cron
+# Start
+sudo systemctl start cron
+# Check status
+sudo systemctl status cron
+
+# Disable cron befor reboot
+sudo systemctl disable cron --now
+sudo reboot
+sudo systemctl status cron
+# is should be Inactive
+sudo systemctl enable cron --now
+```
+https://crontab.guru/
+
 
 </details>
 
