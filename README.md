@@ -604,7 +604,7 @@ sudo systemctl status cron
 1. Go to the .vdi file path:
 2. Run
 ```
-shasum Born2beroot.vdi
+sha1sum Born2beroot.vdi
 ```
 </details>
 
@@ -617,7 +617,7 @@ shasum Born2beroot.vdi
   
 **1. Check that the signature contained in "signature.txt" is identical to ".vdi":**
 ```
-diff signature.txt <(shasum Born2beroot.vdi)
+diff signature.txt <(sha1sum Born2beroot.vdi)
 ```
 _**Befor starting the VM create a cold snapshot**_
 
