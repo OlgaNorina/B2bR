@@ -698,6 +698,27 @@ sudo adduser testinguser evaluating
 getent group evaluating
 ```
 
+13. Modify the hostname
+```
+sudo hostnamectl set-hostname username42
+sudo nano /etc/hosts
+sudo reboot
+
+**return back**
+
+sudo hostnamectl set-hostname onorina42
+sudo nano /etc/hosts onorina42
+sudo reboot
+```
+
+14. View the partitions
+```
+lsblk
+```
+<img width="503" height="163" alt="image" src="https://github.com/user-attachments/assets/fad18058-1b18-4c19-8040-69b99aa20dcf" />
+
+15. 
+
 </details>
 
 ### 🛠️ Useful Commands Cheatsheet
@@ -751,6 +772,8 @@ free -h                         # RAM usage
 3. [Linux Man Page: free](https://man7.org) — The official manual for the `free` utility, describing the output of RAM parameters and display flags (e.g. `--mega`).
 4. [Debian — The Universal Operating System](https://www.debian.org/). (2026). Software in the Public Interest, Inc.
    * [pam_pwquality(8) — libpam-pwquality — Debian testing — Debian Manpages](https://manpages.debian.org/testing/libpam-pwquality/pam_pwquality.8.en.html). (2026). Retrieved December 2, 2026.
-5. - [Sudoers Manual (`sudoers`)](https://sudo.ws) — Official technical reference for `sudo`'s security policy plugin, covering `/etc/sudoers` syntax, user specifications, event/I/O logging, and `Defaults` configuration options (such as `requiretty` and `iolog_dir`).
+5. [Sudoers Manual (`sudoers`)](https://sudo.ws) — Official technical reference for `sudo`'s security policy plugin, covering `/etc/sudoers` syntax, user specifications, event/I/O logging, and `Defaults` configuration options (such as `requiretty` and `iolog_dir`).
+ 6. [RHEL LVM Guide](https://redhat.com) — comprehensive official documentation on configuring and managing Logical Volumes.
+
 
 
